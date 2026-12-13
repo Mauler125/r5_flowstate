@@ -244,7 +244,7 @@ void function RealisticGroundLootInit()
 	int numItems	= GetCurrentPlaylistVarInt( "realistic_ground_loot_num_items_at_once", 8 )
 	
 	mAssert( file.lootSpawns.len() != 0, "Tried to enable \"realistic_ground_loot\", but no valid lootspawns were configured." )
-	mAssert( minWait < maxWait, "\"realistic_ground_loot_spawn_min\" must be greater than \"realistic_ground_loot_spawn_max\"" )
+	mAssert( minWait < maxWait, "\"realistic_ground_loot_spawn_min\" must be less than \"realistic_ground_loot_spawn_max\"" )
 	mAssert( numItems > 0, "\"realistic_ground_loot_num_items_at_once\" must be greater than 0. Set \"realistic_ground_loot 0\" to disable instead." )
 	
 	thread __SpawnLootAtIntervals( minWait, maxWait, numItems )
