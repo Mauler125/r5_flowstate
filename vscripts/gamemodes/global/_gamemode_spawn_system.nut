@@ -2649,13 +2649,13 @@ string function DEV_SpawnsBaseMap( string baseMap = "", bool bIgnoreInvalid = fa
 	
 	if( !empty( baseMap ) && IsSafeString( baseMap, 60, FILE_NAME_REGEX ) )
 	{
-		if( !AllMapsArray().contains( baseMap ) )
+		int mapEnumValue = AllMapsArray().find( baseMap.tolower() )
+		if( mapEnumValue == -1 )
 		{
 			Warning( "Notice: \"" + baseMap + "\" is not configured in \"sh_mapname_playlist_gamemode_enums.gnut\"" )
 		}
 		else 
 		{	
-			int mapEnumValue = GetEnumValue( "eMaps", baseMap )
 			int baseMapEnumValue = SpawnSystem_FindBaseMapForPak( mapEnumValue )
 			
 			if( mapEnumValue != baseMapEnumValue && !bIgnoreInvalid )
@@ -3500,14 +3500,14 @@ string function DEV_GetSpawnPakName( string playlist = "", string map = "", stri
 	if( set == "" )
 		set = "1"
 		
-	if( !AllMapsArray().contains( map ) )
+	int mapEnumValue = AllMapsArray().find( map.tolower() )
+	if( mapEnumValue == -1 )
 	{
 		if( debug )
 			Warning( "Notice: \"" + map + "\" is not configured in \"sh_mapname_playlist_gamemode_enums.gnut\"" )
 	}
 	else 
 	{	
-		int mapEnumValue = GetEnumValue( "eMaps", map )
 		int baseMapEnumValue = SpawnSystem_FindBaseMapForPak( mapEnumValue )
 		
 		if( mapEnumValue != baseMapEnumValue )

@@ -244,7 +244,6 @@ void function PlayLists_Mapnames_Gamemodes_Init()
 	#endif
 	
 		SH_globals.currentMap = getMapEnumFromName( level )
-		mAssert( SH_globals.currentMap != -1, format( "Current map \"%s\" is not registered in %s", level, FILE_NAME() ) )
 		
 		#if UI 
 			if( level != "" )
@@ -286,7 +285,11 @@ void function PlayLists_Mapnames_Gamemodes_Init()
 	
 	
 	#if SERVER //prevents errors of gamemodes not loading
-		if( MapName() != eMaps.mp_lobby && Playlist() != ePlaylists.dev_default && Playlist() != ePlaylists.survival_dev && !Dev_CommandLineHasParm( "-scriptdev" ) )
+		if ( MapName() >= eMaps._MAP_COUNT )
+		{
+			Warning( format( "Registered custom map \"%s\" with index %d. Check playlist support for \"%s\".", GetMapName(), MapName(), GetCurrentPlaylistName() ) )
+		}
+		else if( MapName() != eMaps.mp_lobby && Playlist() != ePlaylists.dev_default && Playlist() != ePlaylists.survival_dev && !Dev_CommandLineHasParm( "-scriptdev" ) )
 		{
 			array< string > validMaps = GetPlaylistMaps( GetCurrentPlaylistName() )
 			mAssert( validMaps.contains( GetMapName() ), "Map \"%s\" is not enabled for \"%s\" in platform/playlists_r5_patch.txt. Launch with \"-scriptdev\" to ignore this assert.", GetMapName(), GetCurrentPlaylistName() )
@@ -298,15 +301,21 @@ void function PlayLists_Mapnames_Gamemodes_Init()
 
 int function getMapEnumFromName( string mapString ) 
 {
+	if ( mapString == "" )
+		return -1
+
 	string mapStringLower = mapString.tolower()
-	
-	for ( int i = 0; i < eMaps._MAP_COUNT; i++ ) 
+	int mapCount = SH_globals.mapNames.len()
+
+	for ( int i = 0; i < mapCount; i++ )
 	{
-		if ( SH_globals.mapNames[i].tolower() == mapStringLower ) 
+		if ( SH_globals.mapNames[i] == mapStringLower )
 			return i
 	}
-	
-	return -1
+
+	// spawn scripts index AllMapsArray() with MapName(). keep the built in IDs intact.
+	SH_globals.mapNames.append( mapStringLower )
+	return mapCount
 }
 
 int function getPlaylistEnumFromName( string playlistString ) 
